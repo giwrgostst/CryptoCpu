@@ -215,7 +215,7 @@ When referring to this work, please cite the paper:
   title        = {Design and implementation of an encrypted instruction set processor on {FPGA}},
   year         = {2026},
   note         = {Department of Informatics and Telecommunications, University of Thessaly, Greece},
-  howpublished = {\url{https://github.com/gdtsitlauri/CryptoCPU/blob/main/paper/cryptocpu.pdf}}
+  howpublished = {\url{https://github.com/gdtsitlauri/cryptocpu/blob/main/paper/cryptocpu.pdf}}
 }
 ```
 

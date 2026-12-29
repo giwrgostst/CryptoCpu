@@ -11,7 +11,7 @@ authors:
     affiliation: "Department of Informatics and Telecommunications, University of Thessaly, Greece"
 date-released: 2026-10-07
 license: MIT
-repository-code: "https://github.com/gdtsitlauri/CryptoCPU"
+repository-code: "https://github.com/gdtsitlauri/cryptocpu"
 abstract: >-
   A six-stage, in-order MIPS32-subset processor that executes AES-128-encrypted programs. Address-dependent
   AES-XEX protects instruction blocks, an internal cache reuses decrypted instructions, and code, tweak and
