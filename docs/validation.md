@@ -83,6 +83,12 @@ cycles. The +1.5% figure is a ratio of summed cycles, not the mean overhead of
 ten equally weighted workloads. Fibonacci accounts for most of the execution;
 short programs show much larger cold-cache overhead.
 
+XEX needs two AES operations per block, the tweak and the decryption. The
+eleven-cycle service assumes that they overlap. With `--aes 22`, which charges them
+in sequence, the totals are 46,090 plaintext and 47,499 encrypted cycles (+3.1%).
+The plaintext total changes because the data AES instructions use the same service
+delay.
+
 The cycle model excludes setup/key expansion and uses parameterized service
 delays. FPGA scheduling, frequency, resources and power follow the
 [hardware integration procedure](hardware-flow.md). Host success does not

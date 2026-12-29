@@ -3,7 +3,7 @@
 George David Tsitlauri and George Dimitriou, Department of Informatics and Telecommunications, University of
 Thessaly, Greece, 2026.
 
-- [cryptocpu.pdf](cryptocpu.pdf): the paper in IEEE conference style (three pages and references).
+- [cryptocpu.pdf](cryptocpu.pdf): the paper in IEEE conference style (four pages with references).
 - [cryptocpu.tex](cryptocpu.tex): editable LaTeX source.
 - [references.bib](references.bib): bibliography.
 

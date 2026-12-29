@@ -31,8 +31,9 @@ Code, tweak and data-operation keys are separate inputs. The C++ implementation
 passes AES known-answer checks, while fourteen directed programs and 5,000
 randomized runs agree with a reference interpreter. Three injected pipeline
 faults are detected. At the eight-line cache design point, encryption increases
-summed modeled cycles across ten benchmarks by 1.5\%, although individual
-overhead reaches 133.8\% for a short program. Ciphertext experiments characterize
+summed modeled cycles across ten benchmarks by 1.5\% with one AES service per
+block and by 3.1\% when tweak derivation and decryption run in sequence; short
+programs pay far more. Ciphertext experiments characterize
 execution failures without asserting authentication. Resource estimates are
 given for an Artix-7 FPGA.
 \end{abstract}
@@ -165,8 +166,10 @@ AES service delay when encryption is enabled. A cache hit reuses the decrypted
 block without this service. The plaintext baseline retains the same pipeline,
 cache and memory delay. Data AES instructions use the configured AES latency.
 
-These parameters abstract implementation timing. In particular, the model does
-not separately schedule tweak derivation and block decryption; setup and key
+These parameters abstract implementation timing. XEX needs two AES operations per
+block, one for the tweak and one for the decryption. The eleven-cycle service
+assumes that they overlap; a core with one AES unit runs them in sequence, so
+Table~\ref{tab:performance} also gives the overhead at 22 cycles. Setup and key
 expansion precede cycle accounting, and multiply/divide execute in one modeled
 cycle. An HLS schedule need not map a model iteration to one FPGA clock cycle.
 Performance is reported as cycles and cycles per retired instruction (CPI),
@@ -257,35 +260,43 @@ Table~\ref{tab:performance} compares the same workloads with and without
 instruction encryption. All use a cold cache, eight active lines, four-cycle
 memory reads and eleven-cycle AES service. The encrypted total is 46,773
 cycles versus 46,068 plaintext cycles: an increase of 705 cycles, or 1.5\%.
-This ratio is computed from summed cycles, not from an unweighted mean of
-per-program overheads; Fibonacci dominates the aggregate execution time.
+With the two AES operations in sequence (22 cycles), the total rises from 46,090
+to 47,499 cycles, or 3.1\%. Both ratios are computed from summed cycles, not from
+an unweighted mean of per-program overheads; Fibonacci dominates the aggregate
+execution time.
 
 \begin{table}[t]
-\caption{Cycle-model performance at the design point}
+\caption{Cycle-model performance: overhead with an AES service of 11 cycles (design point) and 22 cycles (tweak and decryption in sequence)}
 \label{tab:performance}
 \centering
 \small
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Program & Retired & Plain cycles & XEX cycles & Increase \\
+ & & Plain & XEX & \multicolumn{2}{c}{Increase} \\
+Program & Retired & cycles & cycles & 11 & 22 \\
 \midrule
-Signature & 16 & 37 & 81 & 118.9\% \\
-Loop sum & 408 & 722 & 755 & 4.6\% \\
-Fibonacci & 19,731 & 36,532 & 36,609 & 0.2\% \\
-Bubble sort & 957 & 1,562 & 1,628 & 4.2\% \\
-Strings & 171 & 311 & 377 & 21.2\% \\
-Mul/div & 33 & 74 & 173 & 133.8\% \\
-AES data & 11 & 45 & 68 & 51.1\% \\
-Hazards & 37 & 91 & 179 & 96.7\% \\
-Sieve & 3,174 & 5,250 & 5,349 & 1.9\% \\
-Matrix multiply & 1,146 & 1,444 & 1,554 & 7.6\% \\
+Signature & 16 & 37 & 81 & 118.9\% & 237.8\% \\
+Loop sum & 408 & 722 & 755 & 4.6\% & 9.1\% \\
+Fibonacci & 19,731 & 36,532 & 36,609 & 0.2\% & 0.4\% \\
+Bubble sort & 957 & 1,562 & 1,628 & 4.2\% & 8.5\% \\
+Strings & 171 & 311 & 377 & 21.2\% & 42.4\% \\
+Mul/div & 33 & 74 & 173 & 133.8\% & 267.6\% \\
+AES data & 11 & 45 & 68 & 51.1\% & 67.2\% \\
+Hazards & 37 & 91 & 179 & 96.7\% & 193.4\% \\
+Sieve & 3,174 & 5,250 & 5,349 & 1.9\% & 3.8\% \\
+Matrix multiply & 1,146 & 1,444 & 1,554 & 7.6\% & 15.2\% \\
 \midrule
-Total & 25,684 & 46,068 & 46,773 & 1.5\% \\
+Total & 25,684 & 46,068 & 46,773 & 1.5\% & 3.1\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The five loop-oriented benchmarks incur 0.2--7.6\% overhead. Short programs
+The cycle columns use the 11-cycle service. At 22 cycles the data AES
+instructions are slower too, in both the plain and the encrypted run.
+
+The five loop-oriented benchmarks incur 0.2--7.6\% overhead, or 0.4--15.2\% with
+the AES operations in sequence. Short programs
 pay proportionally more for initial misses: the 33-instruction multiply/divide
 benchmark rises from 74 to 173 cycles. The cache-size sweep exposes the same
 tradeoff. With one active line, the loop-oriented workloads have CPI values
@@ -313,7 +324,10 @@ board), with the 200~MHz differential system clock on pins R3/P3 and the LED
 on pin M26. Timing closed with positive slack, and the bitstream ran the
 encrypted program on the board, where the LED confirmed completion.
 Table~\ref{tab:fpga} lists the implementation results. That prototype
-decrypted instruction blocks with AES-128 in ECB mode.
+decrypted instruction blocks with AES-128 in ECB mode, wrote the decrypted blocks
+back to its memory and kept the key in the same memory image. The present design
+removes all three: it uses XEX, keeps decrypted instructions inside the core and
+takes the keys as separate inputs.
 
 \begin{table}[b]
 \caption{Artix-7 XC7A200T implementation}

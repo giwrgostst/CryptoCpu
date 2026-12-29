@@ -70,7 +70,10 @@ tool versions and source/binary hashes.
    block read—encryption adds 0.2–7.6% to the cycles of the loop-oriented
    benchmarks. Across all ten benchmarks, total cycles rise from 46,068 to
    46,773, or 1.5%. This aggregate is weighted by execution cycles; individual
-   overhead reaches 133.8% for a short program. Reducing the cache to one line
+   overhead reaches 133.8% for a short program. XEX needs two AES operations per
+   block, and the eleven-cycle service assumes that they overlap; run in sequence
+   (22 cycles, `--aes 22`), they add 3.1% in total, 0.4–15.2% on the loop-oriented
+   benchmarks and up to 267.6% on a short program. Reducing the cache to one line
    raises loop-oriented CPI from 1.356–1.855 to 5.911–9.130
    ([performance tables](results/host/perf.md)).
 
